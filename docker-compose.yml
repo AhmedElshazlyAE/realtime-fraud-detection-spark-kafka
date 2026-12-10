@@ -1,0 +1,97 @@
+services:
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: fraud-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      CLUSTER_ID: "4L6g3nShT-eMCtK--X86sw"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 15s
+
+  mongodb:
+    image: mongo:7
+    container_name: fraud-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  producer:
+    build: ./streaming/producer
+    container_name: fraud-producer
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_TOPIC: fraud_transactions
+      TRANSACTIONS_PER_SEC: "6"
+      FRAUD_RATE: "0.06"
+    restart: unless-stopped
+
+  spark-streaming:
+    build: ./streaming/spark_consumer
+    container_name: fraud-spark-streaming
+    depends_on:
+      kafka:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    volumes:
+      - ./results/best_fraud_pipeline:/app/models/best_fraud_pipeline:ro
+      - ./results/best_model_metadata.json:/app/models/best_model_metadata.json:ro
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_TOPIC: fraud_transactions
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: fraud_db
+      MODEL_DIR: /app/models/best_fraud_pipeline
+      METADATA_PATH: /app/models/best_model_metadata.json
+      TRIGGER_SECONDS: "2"
+    restart: unless-stopped
+
+  dashboard:
+    build: ./dashboard
+    container_name: fraud-dashboard
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./results/best_model_metadata.json:/app/models/best_model_metadata.json:ro
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: fraud_db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_TOPIC: fraud_transactions
+      METADATA_PATH: /app/models/best_model_metadata.json
+    restart: unless-stopped
+
+volumes:
+  mongo_data:

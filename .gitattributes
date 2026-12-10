@@ -1,0 +1,6 @@
+# Preserve exact byte-for-byte Spark MLlib model metadata and Hadoop .crc checksums
+results/best_fraud_pipeline/** -text
+*.parquet binary
+*.ubj binary
+*.crc binary
+*.png binary

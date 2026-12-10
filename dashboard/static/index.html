@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FraudOps Live — Real-Time Banking Fraud Pipeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2L4 5v6c0 5.25 3.4 10.15 8 11.5 4.6-1.35 8-6.25 8-11.5V5l-8-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <h1>FraudOps Live</h1>
+          <p class="subtitle">Kafka + Spark Streaming MLlib + MongoDB real-time risk command</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="stream-state" class="stream-badge" role="status" aria-live="polite">Connecting to stream</span>
+        <span id="clock-readout" class="mono-readout">--:--:-- UTC</span>
+        <button id="btn-burst" type="button" class="btn btn-danger">Simulate fraud attack</button>
+        <a href="/api/export.csv" class="btn btn-secondary" download>Export CSV (Power BI)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="kpi-grid" aria-label="Live pipeline metrics">
+      <article class="kpi-panel">
+        <span class="kpi-label">Transactions scored</span>
+        <strong id="kpi-total" class="kpi-value">0</strong>
+        <span id="kpi-tps" class="kpi-sub">0.0 tx/s (60s avg)</span>
+      </article>
+
+      <article class="kpi-panel kpi-alert">
+        <span class="kpi-label">Fraud alerts caught</span>
+        <strong id="kpi-fraud" class="kpi-value">0</strong>
+        <span id="kpi-rate" class="kpi-sub">0.00% live alert rate</span>
+      </article>
+
+      <article class="kpi-panel">
+        <span class="kpi-label">Blocked exposure</span>
+        <strong id="kpi-blocked" class="kpi-value">$0</strong>
+        <span id="kpi-volume" class="kpi-sub">of $0 total volume</span>
+      </article>
+
+      <article class="kpi-panel">
+        <span class="kpi-label">Open alerts awaiting review</span>
+        <strong id="kpi-open" class="kpi-value">0</strong>
+        <span id="kpi-model-meta" class="kpi-sub">Threshold 0.9513</span>
+      </article>
+
+      <article class="kpi-panel">
+        <span class="kpi-label">Live stream accuracy</span>
+        <strong id="kpi-live-pr" class="kpi-value">--% / --%</strong>
+        <span class="kpi-sub">Live Precision / Recall</span>
+      </article>
+    </section>
+
+    <section class="panel stream-panel" aria-label="Real-time throughput">
+      <div class="panel-head">
+        <div>
+          <h2>Real-time transaction &amp; fraud stream</h2>
+          <p class="panel-note">5-second sliding windows written by Spark Structured Streaming into MongoDB</p>
+        </div>
+        <span id="toast-msg" class="toast-note" aria-live="polite"></span>
+      </div>
+      <div class="chart-wrap chart-tall">
+        <canvas id="chart-timeseries"></canvas>
+      </div>
+    </section>
+
+    <section class="insights-grid" aria-label="Fraud insights and corrective actions">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Fraud rate by channel</h2>
+          <span class="panel-note">% flagged per channel</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chart-channel"></canvas>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Blocked exposure by country</h2>
+          <span class="panel-note">USD protected</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chart-country"></canvas>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Automated corrective actions</h2>
+          <span class="panel-note">Triggered interventions</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chart-actions"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel" aria-label="Corrective actions playbook">
+      <div class="panel-head">
+        <div>
+          <h2>Automated corrective actions playbook</h2>
+          <p class="panel-note">Real-time intervention policies aligned with Phase 1 SHAP drivers (spend ratio, risk count, device, geo-velocity)</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Policy action</th>
+              <th>Trigger condition</th>
+              <th>Automated response</th>
+              <th class="num">Triggered count</th>
+              <th class="num">Protected / touched volume</th>
+            </tr>
+          </thead>
+          <tbody id="playbook-body">
+            <tr><td colspan="5" class="empty-cell">Waiting for Spark Streaming micro-batches...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Live fraud alerts queue">
+      <div class="panel-head">
+        <div>
+          <h2>Live fraud alerts &amp; analyst resolution queue</h2>
+          <p class="panel-note">Latest 25 flagged transactions from MongoDB — analyst decisions persist immediately</p>
+        </div>
+        <div class="filter-group" role="group" aria-label="Filter alerts by status">
+          <button type="button" class="filter-btn active" data-filter="ALL">All</button>
+          <button type="button" class="filter-btn" data-filter="OPEN">Open</button>
+          <button type="button" class="filter-btn" data-filter="CONFIRMED_FRAUD">Confirmed</button>
+          <button type="button" class="filter-btn" data-filter="FALSE_POSITIVE">Safe</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Tx ID</th>
+              <th>Channel / Country</th>
+              <th class="num">Amount</th>
+              <th class="num">Risk score</th>
+              <th>Triggered risk signals</th>
+              <th>Corrective action</th>
+              <th>Analyst action</th>
+            </tr>
+          </thead>
+          <tbody id="alerts-body">
+            <tr><td colspan="8" class="empty-cell">Listening for real-time fraud alerts...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Pipeline: Kafka → Spark Structured Streaming (PySpark 4.2 MLlib GBT) → MongoDB → Real-Time SSE Dashboard</span>
+      <span>Power BI Web Feed: <code>/api/export.csv</code> &middot; JSON API: <code>/api/snapshot</code></span>
+    </div>
+  </footer>
+</body>
+</html>

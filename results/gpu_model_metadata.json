@@ -1,0 +1,19 @@
+{
+  "model_name": "XGBoost (CUDA GPU)",
+  "device": "cuda",
+  "training_rows": 999997,
+  "num_boost_round": 250,
+  "fit_seconds_gpu": 5.3289579000047524,
+  "fit_seconds_cpu": 26.298340800000005,
+  "gpu_speedup_vs_cpu": 4.934987532923942,
+  "spark_gpu_fit_seconds": 10.611689500001376,
+  "spark_gpu_end_to_end_seconds": 44.8197583000001,
+  "spark_gpu_speedup_vs_spark_gbt": 10.014413774544256,
+  "decision_threshold": 0.9659400582313538,
+  "test_precision": 0.8888888888888888,
+  "test_recall": 0.8672485071198898,
+  "test_f1": 0.8779353638688677,
+  "test_roc_auc": 0.9974675259231455,
+  "test_pr_auc": 0.9522791395133745,
+  "model_file": "best_xgboost_gpu.json"
+}

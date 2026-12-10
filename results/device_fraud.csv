@@ -1,0 +1,5 @@
+is_new_device,is_international,transactions,fraud_count,fraud_rate,Device,Transaction
+0,0,21345045,95256,0.4462675061120743,Known device,Domestic
+0,1,1142479,93319,8.168115125092015,Known device,International
+1,0,1981875,185317,9.350589719331442,New device,Domestic
+1,1,355275,171229,48.19618605305749,New device,International

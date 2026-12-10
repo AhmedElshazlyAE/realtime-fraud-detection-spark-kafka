@@ -1,0 +1,10 @@
+Feature,Fraud_Correlation
+failed_attempts,0.43429920230762603
+amount,0.3786698468537876
+distance_from_home,0.36318178142023366
+is_new_device,0.28360292893410527
+is_international,0.26641856753991305
+daily_transactions,0.16932625821928726
+transaction_hour,-0.057611250382904045
+account_balance,-0.023138972235359705
+average_amount,0.002815252720236741

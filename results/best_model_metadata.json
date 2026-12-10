@@ -1,0 +1,13 @@
+{
+  "model_name": "Gradient Boosted Trees",
+  "training_rows": 999997,
+  "decision_threshold": 0.9512772206013586,
+  "test_precision": 0.8346691092283032,
+  "test_recall": 0.8371612310519063,
+  "test_f1": 0.8359133126934984,
+  "test_roc_auc": 0.9966866668120117,
+  "test_pr_auc": 0.9231302927535655,
+  "dataset_bytes": 3711849767,
+  "dataset_rows": 35400000,
+  "pipeline_path": "best_fraud_pipeline"
+}

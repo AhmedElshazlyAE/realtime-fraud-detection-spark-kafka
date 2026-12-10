@@ -1,0 +1,19 @@
+{
+  "model": "Spark GPU XGBoost (mapInPandas CUDA)",
+  "device": "CUDA (Spark)",
+  "training_rows": 999997,
+  "fit_seconds": 10.611689500001376,
+  "spark_end_to_end_seconds": 44.8197583000001,
+  "spark_test_score_seconds": 18.754606200003764,
+  "frozen_threshold": 0.9659400582313538,
+  "test_precision": 0.8888888888888888,
+  "test_recall": 0.8672485071198898,
+  "test_f1": 0.8779353638688677,
+  "test_roc_auc": 0.9974675259232888,
+  "test_pr_auc": 0.9522750620064038,
+  "TN": 195325,
+  "FP": 472,
+  "FN": 578,
+  "TP": 3776,
+  "gpu_vram_mib_after": 1087.0
+}
