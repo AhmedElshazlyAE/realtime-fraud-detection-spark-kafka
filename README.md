@@ -100,7 +100,6 @@ Every transaction scored by Spark Structured Streaming receives a real-time inte
 
 ---
 
-## Saturday Live Demo Walkthrough (~3 Minutes)
 
 1. **Start stack:** Run `docker compose up -d` and show all 5 healthy containers with `docker compose ps`.
 2. **Show live Spark logs:** `docker compose logs -f spark-streaming` to display 2-second micro-batches consuming from Kafka, scoring with Phase 1's MLlib GBT `PipelineModel`, and inserting into MongoDB.
